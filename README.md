@@ -2,7 +2,7 @@
 
 **A technical prototype showing how Claude can read IRS Form 990 filings to find the nonprofits working on an issue, so funders can see the full landscape before they write a strategy or an RFP.**
 
-> **Status: in progress (started November 2026).** Stage 1 (classification and eval) runs end to end on a 40-organization dev set, with one prompt version (v001). The 60-organization test set hasn't been scored yet. Stage 2 (landscape agent) is planned. No numbers in this README are estimates; every figure comes from saved eval output.
+> **Status: in progress (started November 2026).** Stage 1 (classification and eval) runs end to end: one prompt version (v001), developed on a 40-organization dev set and scored once on a 60-organization held-out test set. Stage 2 (landscape agent) is planned. No numbers in this README are estimates; every figure comes from saved eval output.
 
 ---
 
@@ -12,13 +12,13 @@
 |---|---|
 | **The problem** | Funders map the nonprofits in their area from relationships and word of mouth, which misses organizations without the capacity to court funders. |
 | **What I built** | A pipeline that pulls North Carolina housing nonprofits' 990 filings, has Claude classify each one into a specific type of housing work, and evaluates Claude against hand labels and against the IRS's own subject codes (NTEE). |
-| **First result (dev set)** | Claude labeled 33 of 40 organizations correctly (82.5%). NTEE codes got 25 of 40 (62.5%), and never correctly identified homeownership, rental assistance, or supportive housing organizations. |
+| **Result (held-out test set)** | Claude labeled 51 of 60 organizations correctly (85.0%). NTEE codes got 40 of 60 (66.7%), and found only 1 of the 10 organizations doing shelter, homeownership, rental assistance, or supportive housing work. |
 | **What it shows** | Scoping a real nonprofit-sector problem into a measurable AI use case, designing an honest eval with a baseline, and building a working prototype with Claude Code. |
 | **What it doesn't show** | My ability to hand-write Python, or a finished client-facing product. See [What I'm claiming](#what-im-claiming-and-what-im-not). |
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/confusion_dev_v001_dark.png">
-  <img alt="Confusion matrices for 40 hand-labeled North Carolina nonprofits. Claude (claude-haiku-5-5, prompt v001) labels 33 of 40 correctly (82.5%); IRS NTEE codes mapped onto the same taxonomy get 25 of 40 (62.5%). Claude's errors cluster around supportive housing." src="docs/images/confusion_dev_v001_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/confusion_test_v001_dark.png">
+  <img alt="Confusion matrices for 60 held-out, hand-labeled North Carolina nonprofits. Claude (claude-haiku-5-5, prompt v001) labels 51 of 60 correctly (85.0%); IRS NTEE codes mapped onto the same taxonomy get 40 of 60 (66.7%). Claude's errors cluster around supportive housing." src="docs/images/confusion_test_v001_light.png">
 </picture>
 
 ---
@@ -74,30 +74,32 @@ The project measures how well this works instead of assuming it does: every clas
 
 ## Results so far
 
-### Stage 1: classification (dev set, prompt v001)
+### Stage 1: classification (held-out test set, prompt v001)
 
-40 hand-labeled organizations, Claude model `claude-haiku-5-5`, first prompt version. Source: [`evals/results/classify_dev__v001__claude-haiku-5-5.json`](evals/results/classify_dev__v001__claude-haiku-5-5.json).
+60 hand-labeled organizations that played no part in prompt work, Claude model `claude-haiku-5-5`, first prompt version. Source: [`evals/results/classify_test__v001__claude-haiku-5-5.json`](evals/results/classify_test__v001__claude-haiku-5-5.json). Dev-set figures, for comparison, are in [`classify_dev__v001__claude-haiku-5-5.json`](evals/results/classify_dev__v001__claude-haiku-5-5.json).
 
-| | Correct | Avg. precision | Avg. recall |
-|---|---|---|---|
-| **Claude** | 33 of 40 (82.5%) | 0.77 | 0.82 |
-| **NTEE codes** | 25 of 40 (62.5%) | 0.31 | 0.29 |
+| | Correct (test) | Avg. precision (test) | Avg. recall (test) | Correct (dev) |
+|---|---|---|---|---|
+| **Claude** | 51 of 60 (85.0%) | 0.57 | 0.71 | 33 of 40 (82.5%) |
+| **NTEE codes** | 40 of 60 (66.7%) | 0.37 | 0.29 | 25 of 40 (62.5%) |
+| Random labels | 8 of 60 (13.3%) | | | 3 of 40 (7.5%) |
 
-*Averages cover the five labels present in the dev set. Undefined precision counts as 0.*
+*Averages are over all six labels, each counting equally. Undefined precision counts as 0: Claude never predicted rental assistance, so that label scores 0 for it.*
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/precision_recall_dev_v001_dark.png">
-  <img alt="Precision and recall by label for Claude and NTEE codes on the dev set. Averaged over the five labels present, Claude's precision is 0.77 and recall 0.82; NTEE's are 0.31 and 0.29. NTEE scores zero on homeownership, rental assistance, and supportive housing." src="docs/images/precision_recall_dev_v001_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/precision_recall_test_v001_dark.png">
+  <img alt="Precision and recall by label for Claude and NTEE codes on the held-out test set. Averaged over six labels, Claude's precision is 0.57 and recall 0.71; NTEE's are 0.37 and 0.29. NTEE recall is zero for emergency shelter, homeownership, and rental assistance, and 0.14 for supportive housing." src="docs/images/precision_recall_test_v001_light.png">
 </picture>
 
-**What the dev set shows**
-- **NTEE codes can't separate types of housing work.** They scored zero on homeownership, rental assistance, and supportive housing. That finer grain is the distinction a funder needs.
-- **Claude's errors cluster around supportive housing.** Three affordable housing developers were labeled supportive housing; of five supportive housing organizations, two were labeled emergency shelter and one rental assistance. The line between housing with services and housing alone is where the next prompt version will focus (`docs/error_analysis.md`).
-- **Claude rarely confuses housing with non-housing.** 20 of 21 non-housing organizations were labeled correctly.
+**What the test set shows**
+- **The result held up on unseen organizations.** Claude scored 85.0% on the held-out set against 82.5% on dev. v001 wasn't changed after the dev run, so this mainly shows the dev score wasn't a fluke of those 40 organizations.
+- **NTEE codes can't separate types of housing work.** Of the 10 organizations doing shelter, homeownership, rental assistance, or supportive housing work, NTEE found 1. Among organizations NTEE itself codes as housing (group L), NTEE's label was right for 41.7%, against Claude's 83.3%. That finer grain is the distinction a funder needs.
+- **Claude's errors cluster around supportive housing, as on dev.** Three affordable housing developers were labeled supportive housing, the same count as on dev. Of seven supportive housing organizations, four were labeled correctly, one emergency shelter, and two not housing. The line between housing with services and housing alone is where a next prompt version would focus (`docs/error_analysis.md`).
+- **Claude rarely confuses housing with non-housing.** 36 of 38 non-housing organizations were labeled correctly.
 
 **How much to trust these numbers**
-- **The sample is small.** Several labels have one or two organizations (one homeownership, one rental assistance, none for emergency shelter), so per-label scores can swing with a single case.
-- **These are dev-set numbers.** The dev set guides prompt work, so it will flatter later prompt versions. The 60-organization test set will be scored once, with the final prompt, and those are the numbers to cite.
+- **The sample is small.** The test set has one emergency shelter, one homeownership, and one rental assistance organization, so those per-label scores swing with a single case, and so do the six-label averages.
+- **These are held-out numbers.** The test set was scored once, with the prompt as it stood after dev work, and wasn't used to change anything. A new prompt version would be developed on dev and scored on test again, once.
 - **One labeler.** The hand labels reflect my judgment, following a written guide.
 
 ### Stage 2
@@ -242,6 +244,7 @@ python evals/make_sample.py sheet
 # 6. Classify, evaluate, and draw the charts
 python -m src.classify.run                # add --refresh to bypass the API cache
 python evals/classify_eval.py
+python -m evals.score_test --yes          # held-out test set, once per final prompt
 python -m evals.plot_confusion
 ```
 

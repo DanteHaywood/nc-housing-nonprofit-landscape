@@ -20,6 +20,7 @@ python -m src.ingest.quality       # print the ingest funnel and missing-field s
 python evals/make_sample.py draw   # draw the labeled sample (then rebuild, then `sheet`)
 python -m src.classify.run         # classify organizations (calls the API)
 python evals/classify_eval.py      # Stage 1 eval
+python -m evals.score_test --yes   # one-time held-out (test set) score: classify, eval, charts
 python -m evals.plot_confusion     # README confusion-matrix PNGs (needs the viz extra)
 ```
 

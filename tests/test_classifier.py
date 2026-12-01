@@ -272,3 +272,29 @@ def test_load_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert os.environ["NCH_TEST_SHELL"] == "shell"
     monkeypatch.delenv("NCH_TEST_FROM_FILE")
     assert load_env(tmp_path / "missing.env") is False
+
+
+# run_dev.run reads the chosen split's sheet and names its output after it.
+# The Claude call is replaced, so no API is involved.
+def test_run_uses_split_sheet(
+    config: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import src.classify.run_dev as run_dev
+
+    labels_dir = tmp_path / "labels"
+    labels_dir.mkdir()
+    (labels_dir / "labels_test.csv").write_bytes(SHEET.read_bytes())
+    config["paths"]["labels"] = str(labels_dir)
+
+    def fake_claude(sheet: pd.DataFrame, *args: Any, **kwargs: Any) -> pd.DataFrame:
+        return classify_random(sheet, LABELS, seed=1).assign(
+            classifier="claude", prompt_version="v001", model=config["model"]
+        )
+
+    monkeypatch.setattr(run_dev, "classify_claude", fake_claude)
+    assert run_dev.run(config, "v001", split="test", yes=True) == 0
+    out = sorted(p.name for p in Path(config["paths"]["processed"]).parent.iterdir())
+    assert out == [
+        "labels_test__claude__v001__claude-test-model.csv",
+        "labels_test__random_seed7.csv",
+    ]

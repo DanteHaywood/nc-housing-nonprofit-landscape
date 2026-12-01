@@ -1,0 +1,393 @@
+{
+  "meta": {
+    "split": "test",
+    "prompt_version": "v001",
+    "model": "claude-haiku-5-5",
+    "n": 60,
+    "generated_at": "2026-12-01T01:47:03+00:00",
+    "random_seed": 20261123,
+    "ntee_map_file": "ntee_taxonomy_map.csv",
+    "ntee_map_sha256": "6aa42a4949c87d8c"
+  },
+  "scores": {
+    "claude": {
+      "n": 60,
+      "correct": 51,
+      "accuracy": 0.85,
+      "per_label": {
+        "emergency_shelter": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 1,
+          "predicted": 2
+        },
+        "affordable_housing_development": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571,
+          "support": 12,
+          "predicted": 9
+        },
+        "homeownership": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "support": 1,
+          "predicted": 2
+        },
+        "rental_assistance": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 0
+        },
+        "supportive_housing": {
+          "precision": 0.5,
+          "recall": 0.5714,
+          "f1": 0.5333,
+          "support": 7,
+          "predicted": 8
+        },
+        "not_housing": {
+          "precision": 0.9231,
+          "recall": 0.9474,
+          "f1": 0.9351,
+          "support": 38,
+          "predicted": 39
+        }
+      },
+      "confusion_columns": [
+        "emergency_shelter",
+        "affordable_housing_development",
+        "homeownership",
+        "rental_assistance",
+        "supportive_housing",
+        "not_housing"
+      ],
+      "confusion": {
+        "emergency_shelter": {
+          "emergency_shelter": 1,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 0
+        },
+        "affordable_housing_development": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 9,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 3,
+          "not_housing": 0
+        },
+        "homeownership": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 1,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 0
+        },
+        "rental_assistance": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 1
+        },
+        "supportive_housing": {
+          "emergency_shelter": 1,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 4,
+          "not_housing": 2
+        },
+        "not_housing": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 1,
+          "rental_assistance": 0,
+          "supportive_housing": 1,
+          "not_housing": 36
+        }
+      },
+      "by_group": {
+        "ntee_L": {
+          "n": 24,
+          "correct": 20,
+          "accuracy": 0.8333
+        },
+        "ntee_adjacent": {
+          "n": 18,
+          "correct": 14,
+          "accuracy": 0.7778
+        },
+        "random": {
+          "n": 18,
+          "correct": 17,
+          "accuracy": 0.9444
+        }
+      }
+    },
+    "ntee": {
+      "n": 60,
+      "correct": 40,
+      "accuracy": 0.6667,
+      "per_label": {
+        "emergency_shelter": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 8
+        },
+        "affordable_housing_development": {
+          "precision": 0.8333,
+          "recall": 0.8333,
+          "f1": 0.8333,
+          "support": 12,
+          "predicted": 12
+        },
+        "homeownership": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 4
+        },
+        "rental_assistance": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 0
+        },
+        "supportive_housing": {
+          "precision": 0.5,
+          "recall": 0.1429,
+          "f1": 0.2222,
+          "support": 7,
+          "predicted": 2
+        },
+        "not_housing": {
+          "precision": 0.9062,
+          "recall": 0.7632,
+          "f1": 0.8286,
+          "support": 38,
+          "predicted": 32
+        }
+      },
+      "confusion_columns": [
+        "emergency_shelter",
+        "affordable_housing_development",
+        "homeownership",
+        "rental_assistance",
+        "supportive_housing",
+        "not_housing",
+        "unmapped"
+      ],
+      "confusion": {
+        "emergency_shelter": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 1,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 0,
+          "unmapped": 0
+        },
+        "affordable_housing_development": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 10,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 1,
+          "unmapped": 1
+        },
+        "homeownership": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 1,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 0,
+          "unmapped": 0
+        },
+        "rental_assistance": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 1,
+          "unmapped": 0
+        },
+        "supportive_housing": {
+          "emergency_shelter": 4,
+          "affordable_housing_development": 1,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 1,
+          "not_housing": 1,
+          "unmapped": 0
+        },
+        "not_housing": {
+          "emergency_shelter": 4,
+          "affordable_housing_development": 0,
+          "homeownership": 3,
+          "rental_assistance": 0,
+          "supportive_housing": 1,
+          "not_housing": 29,
+          "unmapped": 1
+        }
+      },
+      "by_group": {
+        "ntee_L": {
+          "n": 24,
+          "correct": 10,
+          "accuracy": 0.4167
+        },
+        "ntee_adjacent": {
+          "n": 18,
+          "correct": 13,
+          "accuracy": 0.7222
+        },
+        "random": {
+          "n": 18,
+          "correct": 17,
+          "accuracy": 0.9444
+        }
+      }
+    },
+    "random": {
+      "n": 60,
+      "correct": 8,
+      "accuracy": 0.1333,
+      "per_label": {
+        "emergency_shelter": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 11
+        },
+        "affordable_housing_development": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 12,
+          "predicted": 5
+        },
+        "homeownership": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 10
+        },
+        "rental_assistance": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1,
+          "predicted": 11
+        },
+        "supportive_housing": {
+          "precision": 0.1,
+          "recall": 0.1429,
+          "f1": 0.1176,
+          "support": 7,
+          "predicted": 10
+        },
+        "not_housing": {
+          "precision": 0.5385,
+          "recall": 0.1842,
+          "f1": 0.2745,
+          "support": 38,
+          "predicted": 13
+        }
+      },
+      "confusion_columns": [
+        "emergency_shelter",
+        "affordable_housing_development",
+        "homeownership",
+        "rental_assistance",
+        "supportive_housing",
+        "not_housing"
+      ],
+      "confusion": {
+        "emergency_shelter": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 1
+        },
+        "affordable_housing_development": {
+          "emergency_shelter": 6,
+          "affordable_housing_development": 0,
+          "homeownership": 2,
+          "rental_assistance": 2,
+          "supportive_housing": 0,
+          "not_housing": 2
+        },
+        "homeownership": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 0,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 1
+        },
+        "rental_assistance": {
+          "emergency_shelter": 0,
+          "affordable_housing_development": 0,
+          "homeownership": 1,
+          "rental_assistance": 0,
+          "supportive_housing": 0,
+          "not_housing": 0
+        },
+        "supportive_housing": {
+          "emergency_shelter": 1,
+          "affordable_housing_development": 2,
+          "homeownership": 0,
+          "rental_assistance": 1,
+          "supportive_housing": 1,
+          "not_housing": 2
+        },
+        "not_housing": {
+          "emergency_shelter": 4,
+          "affordable_housing_development": 3,
+          "homeownership": 7,
+          "rental_assistance": 8,
+          "supportive_housing": 9,
+          "not_housing": 7
+        }
+      },
+      "by_group": {
+        "ntee_L": {
+          "n": 24,
+          "correct": 2,
+          "accuracy": 0.0833
+        },
+        "ntee_adjacent": {
+          "n": 18,
+          "correct": 3,
+          "accuracy": 0.1667
+        },
+        "random": {
+          "n": 18,
+          "correct": 3,
+          "accuracy": 0.1667
+        }
+      }
+    }
+  }
+}

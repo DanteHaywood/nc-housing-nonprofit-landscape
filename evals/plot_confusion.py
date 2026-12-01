@@ -74,8 +74,10 @@ def row_shares(confusion: dict[str, dict[str, int]], columns: list[str]) -> list
     """Return each cell's share of its row (0 for an empty row)."""
     shares = []
     for row in confusion.values():
-        total = sum(row[c] for c in columns)
-        shares.append([row[c] / total if total else 0.0 for c in columns])
+        # A column only one classifier predicted (e.g. NTEE's "unmapped") is 0
+        # for the other, so read missing cells as 0.
+        total = sum(row.get(c, 0) for c in columns)
+        shares.append([row.get(c, 0) / total if total else 0.0 for c in columns])
     return shares
 
 
@@ -179,7 +181,9 @@ def plot(results: dict[str, Any], mode: str, out: Path) -> Path:
             scores["claude"]["confusion_columns"] + scores["ntee"]["confusion_columns"]
         )
     )
-    fig, axes = plt.subplots(1, 2, figsize=(13, 6.4), facecolor=theme["surface"])
+    # Widen past six columns (e.g. NTEE's "unmapped") so tick labels don't collide.
+    width = 13 + 2.2 * max(0, len(columns) - 6)
+    fig, axes = plt.subplots(1, 2, figsize=(width, 6.4), facecolor=theme["surface"])
     draw_panel(
         axes[0],
         scores["claude"],
