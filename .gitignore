@@ -1,5 +1,7 @@
 # Data (raw IRS files are large; never commit)
 data/
+# JSONL run records (API cache, hill-climb rows): regenerated locally, not needed in the repo
+*.jsonl
 
 # Secrets
 .env
@@ -23,3 +25,5 @@ venv/
 docs/*.html
 docs/*_files/
 .Rhistory
+/README_files
+README.html
