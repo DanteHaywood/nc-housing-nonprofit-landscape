@@ -170,8 +170,13 @@ def draw_panel(
     )
 
 
-def plot(results: dict[str, Any], mode: str, out: Path) -> Path:
-    """Draw the Claude and NTEE panels for one theme and save a PNG."""
+def plot(
+    results: dict[str, Any], mode: str, out: Path, source: str | None = None
+) -> Path:
+    """Draw the Claude and NTEE panels for one theme and save a PNG.
+
+    `source` is the results path named in the footnote (default: evals/results/).
+    """
     theme = THEMES[mode]
     meta, scores = results["meta"], results["scores"]
     rows = list(scores["claude"]["confusion"])
@@ -218,7 +223,7 @@ def plot(results: dict[str, Any], mode: str, out: Path) -> Path:
     fig.text(
         0.02,
         0.015,
-        f"Source: evals/results/{stem}.json. "
+        f"Source: {source or f'evals/results/{stem}.json'}. "
         "NTEE codes mapped onto the taxonomy per D-018.",
         fontsize=8,
         color=theme["ink_secondary"],
@@ -245,7 +250,9 @@ def macro_average(per_label: dict[str, dict[str, Any]], metric: str) -> float | 
     return sum(values) / len(values) if values else None
 
 
-def plot_precision_recall(results: dict[str, Any], mode: str, out: Path) -> Path:
+def plot_precision_recall(
+    results: dict[str, Any], mode: str, out: Path, source: str | None = None
+) -> Path:
     """Draw a table: one row per label, Claude's and NTEE's precision and recall.
 
     The last row is the macro average (`macro_average`). Cells are shaded by
@@ -397,7 +404,8 @@ def plot_precision_recall(results: dict[str, Any], mode: str, out: Path) -> Path
         linespacing=1.5,
     )
     stem = results_stem(meta["split"], meta["prompt_version"], meta["model"])
-    fig.text(0.03, 0.02, f"Source: evals/results/{stem}.json", fontsize=8, color=ink2)
+    source = source or f"evals/results/{stem}.json"
+    fig.text(0.03, 0.02, f"Source: {source}", fontsize=8, color=ink2)
     fig.subplots_adjust(left=0.03, right=0.97, top=0.75, bottom=0.07)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=180, facecolor=theme["surface"])
@@ -414,11 +422,14 @@ def main() -> None:
     results = json.loads(args.results.read_text(encoding="utf-8"))
     meta = results["meta"]
     suffix = f"{meta['split']}_{meta['prompt_version']}"
+    source = args.results.as_posix()
     for mode in THEMES:
         name = f"confusion_{suffix}_{mode}.png"
-        print(f"Wrote {plot(results, mode, IMAGES_DIR / name)}")
+        print(f"Wrote {plot(results, mode, IMAGES_DIR / name, source)}")
         name = f"precision_recall_{suffix}_{mode}.png"
-        print(f"Wrote {plot_precision_recall(results, mode, IMAGES_DIR / name)}")
+        print(
+            f"Wrote {plot_precision_recall(results, mode, IMAGES_DIR / name, source)}"
+        )
 
 
 if __name__ == "__main__":

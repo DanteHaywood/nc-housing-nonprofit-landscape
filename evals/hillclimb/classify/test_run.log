@@ -1,0 +1,5 @@
+test_v001: prompt v001 on claude-haiku-5-5, 60 orgs x 3 runs = 180 answers, 120 new API calls.
+accuracy 0.839 +/- 0.091 (runs: {'0': 0.85, '1': 0.8167, '2': 0.85}), not_housing precision 0.9224, $0.0175 per pass
+test_v002: prompt v002 on claude-haiku-5-5, 60 orgs x 3 runs = 180 answers, 180 new API calls.
+accuracy 0.861 +/- 0.087 (runs: {'0': 0.8667, '1': 0.8667, '2': 0.85}), not_housing precision 0.9224, $0.0185 per pass
+vs test_v001: +0.022 +/- 0.069 (paired, per org)

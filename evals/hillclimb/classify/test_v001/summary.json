@@ -1,0 +1,17 @@
+{
+  "description": "final test score: v001",
+  "target": "system_prompt",
+  "prompt_version": "v001",
+  "model": "claude-haiku-5-5",
+  "reps": 3,
+  "accuracy": 0.8389,
+  "accuracy_ci95": 0.0912,
+  "accuracy_by_run": {
+    "0": 0.85,
+    "1": 0.8167,
+    "2": 0.85
+  },
+  "not_housing_precision": 0.9224,
+  "cost_usd_per_pass": 0.0175,
+  "answers": 180
+}

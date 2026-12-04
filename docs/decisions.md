@@ -358,3 +358,79 @@ Two things still need work:
 - P85 includes day centers with no beds.
 
 The error analysis should check these rows before blaming the mapping or NTEE. A change to the map is a new decision entry, and results made with the old map stay as they are, identified by its hash.
+
+## D-019: Hill-climbing the classifier prompt
+
+**Status:** Proposed
+**Date:** 2026-12-01
+
+**Context.** v001 scored 33/40 (82.5%) on dev and 51/60 (85.0%) on the held-out test set. Most errors are around `supportive_housing`. The next step is to improve the prompt through repeated rounds of change and measure. Two facts make that hard to do honestly. First, each organization was run once, and the cache replays the same answer, so run-to-run variance was never measured. Second, with 40 dev organizations, a score difference needs to exceed roughly ±16 points to be clearly real, while the total room to improve is 17.5 points.
+
+**Decision.** Follow Anthropic's eval hill-climbing guide, adapted to this project's eval rules.
+- **Goal:** raise dev accuracy. `not_housing` precision and cost per call must not get worse beyond noise.
+- **Scope:** prompt text only, as new prompt versions (v002, v003, ...). The labels, their definitions (D-008, D-017), the hand labels, the model, the effort setting, the tool schema, and the input fields stay fixed.
+- **Split:** all 40 dev organizations are the training set. A fresh analyzer subagent reads their prompts and answers each round, and dev picks the winning version. The 60-organization test set is never read, and is scored once at the end on the winner and on v001, 3 runs each. This keeps the rule of one test score per final prompt version.
+- **Runs:** 3 per organization. The run number is now part of the cache key. Run 0 keeps the original file, `{version}__{model}.jsonl`, and run k gets `{version}__{model}__rep{k}.jsonl`, so no existing cached response changes.
+- **Measurement:** accuracy is averaged per organization across runs, with a 95% interval over organizations. Version-to-version changes are paired per organization. API errors go to a separate errors file and are never scored as wrong. The model named in each response is checked against the model requested.
+- **Stopping:** after 6 rounds, or 3 rounds in a row that don't move accuracy beyond noise. One idea per round, and only changes big enough to fix several organizations.
+- **Record:** `evals/hillclimb/classify/` holds `_state.json` and, for each variant, `results.jsonl`, `errors.jsonl`, `summary.json`, `traces/`, and `change.md`. `narrative.md` keeps the status table. The runner is `evals/hillclimb.py`.
+
+**Alternatives.**
+- Score test every round (the guide's default): a cleaner signal for picking the winner, but it selects on test, and the reported test number would no longer be untouched.
+- Split dev into train and validation: 24 and 16 organizations are too few for either to be useful.
+- Keep one run per organization: cheaper, but run-to-run noise would stay invisible, and a lucky run could pass for a win.
+
+**Consequences.** Dev scores during the climb are directional, because dev both proposes and picks the changes. The headline is the test-score change between v001 and the winner, reported even if it is within noise. Each round costs about $0.04. The cache files for runs 1 and 2 are new files under `data/interim/api_cache/`, and `classify_eval.py` and the README keep using run 0.
+
+## D-020: Supportive housing needs services described as part of the housing
+
+**Status:** Accepted
+**Date:** 2026-12-01
+
+**Context.** The hill-climb (D-019) found that the hand labels draw the line between `supportive_housing` and `affordable_housing_development` in two places. Two dev organizations describe nearly the same thing, housing for a special population with no services named, and carry opposite labels: 561905573 ("operate a 9-unit apartment complex for individuals with special needs") is development, and 593791741 ("provides housing for people suffering from mental illness") is supportive. The guide defined supportive housing as "housing combined with services" but never said what to do when the filing names the population and not the services. No prompt can get both organizations right, so this boundary caps measured accuracy for reasons that have nothing to do with the classifier.
+
+**Decision.** Services must be described as part of the housing; otherwise the organization is `affordable_housing_development`.
+- **What counts:** care, supervision, case management, or a treatment or recovery program delivered with the housing. "Group home" and "supported living" count, because the terms mean staffed housing.
+- **What doesn't:** the population alone (seniors, people with disabilities or mental illness), or a general line that services are available to residents. HUD Section 202 and 811 properties are development unless the filing describes the services.
+- **Relabeling:** every dev and test organization whose hand label is `supportive_housing` or `affordable_housing_development` is reread under the rule, from the sheet's text only (labeling guide rule 1), without looking at model output. Changed labels are listed below with the old and new label, and the original label files stay in git history.
+- **Rescoring:** v001 and v002 are rescored on the new labels from the API cache, with no new calls. The README reports the original test score next to the rescored one.
+
+Labels changed:
+
+| EIN | Split | Old label | New label |
+|---|---|---|---|
+|593791741|dev|supportive_housing|affordable_housing_development|
+|300046623|test|supportive_housing|affordable_housing_development|
+|581933622|test|supportive_housing|affordable_housing_development|
+
+582121860 was relabeled in the same pass, but under the guide's rapid-rehousing rule, not this one (D-021).
+
+
+**Alternatives.**
+- The reverse rule: any housing for a special population is supportive. It's simpler to apply, but it would put ordinary subsidized senior and disability apartments in `supportive_housing`, blurring a label meant for housing whose point is the services.
+- Leave the labels as they are and report the inconsistency as a known limit. It's honest, but it leaves a ceiling on accuracy that the error analysis would keep running into.
+- Relabel only the two dev organizations. It's cheaper, but the same inconsistency exists on test (two test organizations flipped under v002), and a rule applied to one split only isn't a rule.
+
+**Consequences.**
+- The test labels change after test was scored, which weakens its claim to be untouched. The mitigation is that the rule came from dev evidence only, the relabeling rereads the text without model output, and both the original and rescored test numbers are reported.
+- v002 made the same distinction in its prompt, so it's expected to gain on the new labels. That gain comes from the labels agreeing with the prompt, so it should be reported as such, not as a prompt improvement found by the climb.
+- `supportive_housing` becomes a narrower label. Filings that are thin on detail will fall to development more often, which matches the strict-labels stance of D-017.
+
+## D-021: Rapid rehousing relabeled as rental assistance
+
+**Status:** Accepted
+**Date:** 2026-12-01
+
+**Context.** The hill-climb analyzer (D-019) flagged dev organization 582121860 (Union County Community Shelter) as hand-labeled against the labeling guide. Its hand label was `supportive_housing`. Its largest program by expenses is rehousing ($1,040,381): housing search and relocation, financial help with move-in costs, and case management after people are housed. An emergency shelter program ($571,324) and a food program ($535,230) are smaller. The organization doesn't provide the housing its rehousing clients move into, so it isn't housing combined with services.
+
+**Decision.** Relabel 582121860 from `supportive_housing` to `rental_assistance`. The guide's existing rules decide it: rule 2 (follow the money) points to the rehousing program, and the guide lists "rapid rehousing that is mostly rent payments" under `rental_assistance`. No rule changes.
+
+| EIN | Split | Old label | New label |
+|---|---|---|---|
+|582121860|dev|supportive_housing|rental_assistance|
+
+**Alternatives.**
+- `emergency_shelter`: the organization's name and its second-largest program point there, but rule 2 goes by the largest program.
+- Keep `supportive_housing`: the case management after housing is real, but the guide asks for housing combined with services, and this organization doesn't provide the housing.
+
+**Consequences.** This is a one-off correction under the existing guide, recorded because CLAUDE.md requires an entry for every hand-label change. It was rescored together with the D-020 relabels. The filing doesn't break out how much of the rehousing program is rent versus search and case management, so the label rests on the guide's reading of rapid rehousing as mostly rent.

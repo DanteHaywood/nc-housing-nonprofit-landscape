@@ -1,0 +1,108 @@
+{
+  "current_round": 1,
+  "reps": 3,
+  "goal": {
+    "target": "correct",
+    "direction": "higher",
+    "hold": [
+      "not_housing_precision",
+      "cost_usd"
+    ]
+  },
+  "approve_each_round": false,
+  "max_rounds": 6,
+  "stop_after_flat_rounds": 3,
+  "scope": {
+    "will_change": [
+      "src/classify/prompts/v002.md and later versions"
+    ],
+    "off_limits": [
+      "the six labels and their definitions (D-008, D-017)",
+      "hand labels",
+      "v001.md",
+      "model, effort, tool schema, input fields"
+    ]
+  },
+  "split_note": "All 40 dev orgs are train: the analyzer reads them and dev picks the winner. The 60-org test set is held out and scored once at the end (D-019).",
+  "train_ids": [
+    "043844604",
+    "200969784",
+    "204809677",
+    "237361925",
+    "261479216",
+    "273695408",
+    "275003133",
+    "311800089",
+    "454088424",
+    "455043866",
+    "473985446",
+    "541762539",
+    "560582029",
+    "560853674",
+    "561153002",
+    "561254901",
+    "561586870",
+    "561706757",
+    "561756170",
+    "561796362",
+    "561905573",
+    "561914862",
+    "562033947",
+    "562134554",
+    "562228790",
+    "562246833",
+    "562247884",
+    "581649441",
+    "581816998",
+    "582121860",
+    "593315126",
+    "593791741",
+    "813829505",
+    "824783717",
+    "850992406",
+    "852431526",
+    "881644117",
+    "900251279",
+    "920361063",
+    "991769283"
+  ],
+  "test_ids": [],
+  "harness_paths": [
+    "evals/hillclimb.py",
+    "src/classify/classifier.py",
+    "evals/classify_eval.py"
+  ],
+  "metrics": [
+    {
+      "id": "correct",
+      "kind": "binary",
+      "label": "Accuracy"
+    }
+  ],
+  "perf_fields": [
+    {
+      "id": "cost_usd",
+      "label": "Cost",
+      "unit": "$"
+    }
+  ],
+  "prices": {
+    "claude-haiku-5-5": {
+      "in": 0.1,
+      "out": 0.5
+    }
+  },
+  "best": {
+    "round": 1,
+    "variant": "v1",
+    "prompt_version": "v002",
+    "dev_score": 0.85,
+    "test_score": 0.8611,
+    "note": "within noise of baseline on dev (+0.025 +/- 0.113) and test (+0.022 +/- 0.069); not recommended to merge"
+  },
+  "stopped": "stall after round 1: remaining failures are hand-label questions or single ambiguous cases (Step 4.5)",
+  "test_scores": {
+    "test_v001": 0.8389,
+    "test_v002": 0.8611
+  }
+}

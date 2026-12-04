@@ -1,9 +1,11 @@
 # Labeling guide
 
 **Status: in use.** It follows the taxonomy in D-008, which was reviewed after
-the 40 dev labels and accepted unchanged (D-017). The labels are strict on
-primary purpose. Record housing-relevant organizations that fall outside them
-with a `TAXONOMY:` note; broader coverage is a decision for the client.
+the 40 dev labels and accepted unchanged (D-017). D-020 sets the boundary
+between `supportive_housing` and `affordable_housing_development`. The labels
+are strict on primary purpose. Record housing-relevant organizations that fall
+outside them with a `TAXONOMY:` note; broader coverage is a decision for the
+client.
 
 ## What you're labeling
 
@@ -87,6 +89,14 @@ Housing combined with services, for a population that needs both.
 - **Excludes:** services delivered to people in their own homes, with no
   housing provided (`not_housing`). Day programs, home care, and employment
   support for people with disabilities are services, not housing.
+- **Services must be described as part of the housing (D-020).** Serving a
+  special population (seniors, people with disabilities or mental illness)
+  isn't enough. The filing has to describe care, supervision, case
+  management, or a treatment or recovery program delivered with the housing.
+  "Group home" and "supported living" count, because the terms mean staffed
+  housing. A general line that services are available to residents does not.
+  If the filing only describes providing units to the population, use
+  `affordable_housing_development`.
 
 ### `not_housing`
 Housing is not the primary purpose.
@@ -103,6 +113,7 @@ Housing is not the primary purpose.
 | Habitat for Humanity affiliate | `homeownership` | Self-help building for buyers. The ReStore is a revenue source, not the purpose. |
 | CDC doing both rental development and homebuyer counseling | larger program by expenses | Rule 2. Say in `notes` that it does both. |
 | Group home or supported living for adults with disabilities | `supportive_housing` | Housing plus services. |
+| Apartments for a special population (seniors, disabled, mentally ill) with no services described | `affordable_housing_development` | D-020: services must be described as part of the housing. Includes HUD Section 202 and 811 properties unless the filing describes the services. |
 | Agency that *places* people in family homes (e.g. alternative family living) | `supportive_housing` if residential support is the largest program, else `not_housing` | The housing comes from the placement. Flag it with `UNSURE:` the first few times so the D-008 review can confirm. |
 | Emergency assistance fund that sometimes pays rent | `not_housing`, unless rent is most of the spending | Rules 2 and 3. |
 | Homeowners' or neighborhood association | `not_housing` | Amenities and upkeep, not housing provision. |

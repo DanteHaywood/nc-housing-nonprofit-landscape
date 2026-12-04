@@ -174,12 +174,19 @@ def parse_response(response: dict[str, Any], labels: list[str]) -> tuple[str, st
 # --- Cache -------------------------------------------------------------------
 
 
-def cache_path(config: dict[str, Any], prompt_version: str, model: str) -> Path:
-    """Return the JSONL cache file for one prompt version and model."""
+def cache_path(
+    config: dict[str, Any], prompt_version: str, model: str, rep: int = 0
+) -> Path:
+    """Return the JSONL cache file for one prompt version, model, and run.
+
+    Run 0 is the original file ({version}__{model}.jsonl); repeated runs for
+    measuring run-to-run variance (D-019) get their own file, ...__rep{k}.jsonl.
+    """
+    suffix = "" if rep == 0 else f"__rep{rep}"
     return (
         Path(config["paths"]["interim"])
         / "api_cache"
-        / f"{prompt_version}__{model}.jsonl"
+        / f"{prompt_version}__{model}{suffix}.jsonl"
     )
 
 
@@ -209,10 +216,10 @@ def prompt_hash(prompt: str) -> str:
 
 
 def uncached_eins(
-    sheet: pd.DataFrame, config: dict[str, Any], prompt_version: str
+    sheet: pd.DataFrame, config: dict[str, Any], prompt_version: str, rep: int = 0
 ) -> list[str]:
-    """Return the sheet's EINs that have no cached response yet."""
-    cached = read_cache(cache_path(config, prompt_version, config["model"]))
+    """Return the sheet's EINs that have no cached response yet for run `rep`."""
+    cached = read_cache(cache_path(config, prompt_version, config["model"], rep))
     return [ein for ein in sheet["ein"] if ein not in cached]
 
 
@@ -225,8 +232,11 @@ def classify_claude(
     prompt_version: str,
     client: anthropic.Anthropic | None = None,
     refresh: bool = False,
+    rep: int = 0,
 ) -> pd.DataFrame:
     """Label each sheet row with Claude and return `PREDICTION_COLUMNS`.
+
+    `rep` picks which repeated run's cache to read and write (0 by default).
 
     Responses come from the cache unless missing or `refresh` is set. The
     client is created only if a call is needed, and reads ANTHROPIC_API_KEY
@@ -236,7 +246,7 @@ def classify_claude(
     model = config["model"]
     labels = list(config["housing_labels"])
     template = load_prompt(prompt_version)
-    path = cache_path(config, prompt_version, model)
+    path = cache_path(config, prompt_version, model, rep)
     cache = {} if refresh else read_cache(path)
 
     rows, calls, from_cache = [], 0, 0
@@ -273,6 +283,7 @@ def classify_claude(
                     "ein": ein,
                     "prompt_version": prompt_version,
                     "model": model,
+                    "rep": rep,
                     "prompt_sha256": prompt_hash(prompt),
                     "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
                     "response": response,

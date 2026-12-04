@@ -298,3 +298,39 @@ def test_run_uses_split_sheet(
         "labels_test__claude__v001__claude-test-model.csv",
         "labels_test__random_seed7.csv",
     ]
+
+
+# The hill-climb headline: accuracy averages per org across runs, and the
+# paired difference compares the same orgs.
+def test_hillclimb_headline_and_paired_difference() -> None:
+    from evals.hillclimb import headline, paired_difference, row_cost
+
+    def table(correct: list[list[int]]) -> pd.DataFrame:
+        return pd.DataFrame(
+            [
+                {
+                    "prompt_id": f"org{i}",
+                    "rep": rep,
+                    "grade": {"correct": c},
+                    "predicted": "not_housing",
+                    "hand_label": "not_housing" if c else "homeownership",
+                    "cost_usd": 0.001,
+                }
+                for i, runs in enumerate(correct)
+                for rep, c in enumerate(runs)
+            ]
+        )
+
+    old = table([[1, 1, 1], [0, 0, 0], [1, 0, 1]])
+    new = table([[1, 1, 1], [1, 1, 1], [1, 0, 1]])
+    h = headline(old)
+    assert h["accuracy"] == round((1 + 0 + 2 / 3) / 3, 4)
+    assert h["accuracy_by_run"] == {
+        "0": round(2 / 3, 4),
+        "1": round(1 / 3, 4),
+        "2": round(2 / 3, 4),
+    }
+    diff, _ = paired_difference(new, old)
+    assert diff == pytest.approx(1 / 3)
+    usage = {"input_tokens": 1_000_000, "output_tokens": 1_000_000}
+    assert row_cost("claude-haiku-5-5", usage) == pytest.approx(0.60)

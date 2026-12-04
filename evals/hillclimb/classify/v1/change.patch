@@ -1,0 +1,35 @@
+diff --git a/src/classify/prompts/v001.md b/src/classify/prompts/v002.md
+index 57f3f1e..800c9a0 100644
+--- a/src/classify/prompts/v001.md
++++ b/src/classify/prompts/v002.md
+@@ -15,9 +15,14 @@ services (supportive_housing).</content>
+ <content>Builds, owns, rehabilitates, or operates affordable housing, usually
+ rental. Community development corporations that develop housing, nonprofit
+ owners of tax-credit or subsidized apartments, housing preservation and major
+-rehab programs, and community land trusts that hold rental housing. Not programs
+-that mainly help people buy homes (homeownership), and not housing whose point
+-is the services that come with it (supportive_housing).</content>
++rehab programs, and community land trusts that hold rental housing. This
++includes an apartment complex or rental units with reduced or subsidized rent
++reserved for low-income elderly or disabled tenants (for example HUD senior or
++disability apartment programs): owning and renting the units is the work, even
++when the filing adds a general statement that services are offered to
++residents. Not programs that mainly help people buy homes (homeownership), and
++not housing whose point is the services that come with it
++(supportive_housing).</content>
+ </category>
+ <category>
+ <label>homeownership</label>
+@@ -43,7 +48,11 @@ spending.</content>
+ both. Group homes and supported living for people with disabilities, including
+ intellectual and developmental disabilities; recovery and sober-living housing;
+ housing for youth aging out of foster care; permanent supportive housing for
+-formerly homeless people; and transitional housing with case management. Not
++formerly homeless people; and transitional housing with case management. A
++special tenant population alone does not make housing supportive: if the
++filing describes renting apartment units to that population and does not
++describe care, supervision, case management, or a treatment or recovery
++program as part of the housing, use affordable_housing_development. Not
+ services delivered to people in their own homes with no housing provided, such
+ as day programs, home care, or employment support (not_housing).</content>
+ </category>

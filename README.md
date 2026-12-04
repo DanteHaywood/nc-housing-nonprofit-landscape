@@ -12,7 +12,7 @@
 |---|---|
 | **The problem** | Funders map the nonprofits in their area from relationships and word of mouth, which misses organizations without the capacity to court funders. |
 | **What I built** | A pipeline that pulls North Carolina housing nonprofits' 990 filings, has Claude classify each one into a specific type of housing work, and evaluates Claude against hand labels and against the IRS's own subject codes (NTEE). |
-| **Result (held-out test set)** | Claude labeled 51 of 60 organizations correctly (85.0%). NTEE codes got 40 of 60 (66.7%), and found only 1 of the 10 organizations doing shelter, homeownership, rental assistance, or supportive housing work. |
+| **Result (held-out test set)** | Claude labeled 51 of 60 organizations correctly (85.0%). NTEE codes got 40 of 60 (66.7%), and found only 1 of the 10 organizations doing shelter, homeownership, rental assistance, or supportive housing work. After a label review settled the supportive-housing boundary, the second prompt version scored 89.4% over three runs (D-020). |
 | **What it shows** | Scoping a real nonprofit-sector problem into a measurable AI use case, designing an honest eval with a baseline, and building a working prototype with Claude Code. |
 | **What it doesn't show** | My ability to hand-write Python, or a finished client-facing product. See [What I'm claiming](#what-im-claiming-and-what-im-not). |
 
@@ -99,8 +99,43 @@ The project measures how well this works instead of assuming it does: every clas
 
 **How much to trust these numbers**
 - **The sample is small.** The test set has one emergency shelter, one homeownership, and one rental assistance organization, so those per-label scores swing with a single case, and so do the six-label averages.
-- **These are held-out numbers.** The test set was scored once, with the prompt as it stood after dev work, and wasn't used to change anything. A new prompt version would be developed on dev and scored on test again, once.
+- **These are held-out numbers.** The test set was scored once, with the prompt as it stood after dev work, and wasn't used to change the prompt. Three test labels were later revised under a rule set from dev evidence (see below), so the table above is kept as originally scored.
 - **One labeler.** The hand labels reflect my judgment, following a written guide.
+
+### Prompt iteration and a label review (D-019, D-020, D-021)
+
+I ran one round of eval-driven prompt iteration on dev: three runs per organization, accuracy reported with a 95% interval, and paired comparisons per organization (D-019). Prompt v002 added one rule: apartments for a special population are affordable housing, not supportive housing, unless the filing describes services. On the original labels its gain was within noise on both dev and test, so v001 stayed the reported prompt.
+
+The errors that remained were mostly in the hand labels, not the prompt. Two dev organizations with nearly identical filings ("housing for people with special needs" and "housing for the mentally ill", no services named) carried opposite labels, so no prompt could get both right. I settled the boundary in the labeling guide (services must be described as part of the housing, D-020), reread every supportive and development label on both sets from the filing text only, and relabeled four organizations: three under D-020 and one rapid-rehousing program under the existing guide (D-021). Both versions were then rescored from cached answers, with no new API calls. Source: [`evals/results/d020/`](evals/results/d020/).
+
+| | Original labels | Revised labels |
+|---|---|---|
+| Claude v001, test (single run) | 51 of 60 (85.0%) | 49 of 60 (81.7%) |
+| Claude v002, test (single run) | | 54 of 60 (90.0%) |
+| NTEE codes, test | 40 of 60 (66.7%) | 41 of 60 (68.3%) |
+| Claude v001, test (3 runs) | 83.9% ± 9.1 | 81.7% ± 9.6 |
+| Claude v002, test (3 runs) | 86.1% ± 8.7 | 89.4% ± 7.7 |
+| v002 − v001, test (paired) | +2.2 ± 6.9 | +7.8 ± 6.7 |
+| v002 − v001, dev (paired) | +2.5 ± 11.3 | +7.5 ± 11.1 |
+
+- **Most of v002's gain comes from the labels, not the prompt.** The revised labels follow the same rule v002 states, so it now beats v001 on test, just outside the noise. That's labels and prompt agreeing on one definition, not a prompt improvement found by the climb.
+- **The revised test labels aren't fully untouched.** The rule came from dev evidence, and the test labels were reread from filing text without looking at model output, but they were changed after test had been scored. Both versions of the numbers are reported for that reason.
+- **Claude still beats NTEE** by 13 to 22 points on test, under either set of labels.
+
+The charts below are v002's first run on the test set, scored against the revised labels. Source: [`evals/results/d020/test/classify_test__v002__claude-haiku-5-5.json`](evals/results/d020/test/classify_test__v002__claude-haiku-5-5.json).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/confusion_test_v002_dark.png">
+  <img alt="Confusion matrices for 60 held-out North Carolina nonprofits, scored against the revised hand labels. Claude (claude-haiku-5-5, prompt v002) labels 54 of 60 correctly (90.0%), including all 14 affordable housing developers; IRS NTEE codes get 41 of 60 (68.3%). Claude's remaining errors are three of five supportive housing organizations, the one rental assistance organization, and two non-housing organizations." src="docs/images/confusion_test_v002_light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/precision_recall_test_v002_dark.png">
+  <img alt="Precision and recall by label for Claude prompt v002 and NTEE codes on the held-out test set, revised labels. Averaged over six labels, Claude's precision is 0.60 and recall 0.72; NTEE's are 0.39 and 0.29. Claude is perfect on affordable housing development; supportive housing recall is 0.40." src="docs/images/precision_recall_test_v002_light.png">
+</picture>
+
+- **The supportive-housing boundary is now clean on one side.** All 14 affordable housing developers are labeled correctly. On the same labels, v001 got 9 of 14 and called the other five supportive housing.
+- **Supportive housing is still the weak label.** Claude found 2 of 5. It called one an emergency shelter and two not housing, so the misses are about whether housing is the primary purpose, not about the development boundary.
 
 ### Stage 2
 *Pending.* Will report: grounding-check pass rate and benchmark question results.

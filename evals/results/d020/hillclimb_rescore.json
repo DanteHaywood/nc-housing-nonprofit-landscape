@@ -1,0 +1,124 @@
+{
+  "note": "Hill-climb runs (D-019) rescored on the D-020/D-021 hand labels from cached answers; no new API calls.",
+  "model": "claude-haiku-5-5",
+  "splits": {
+    "dev": {
+      "labels_sha256": "634c684e67927c7bf59836fb7446fadd6fc13175498d2887f87d07119e03c14a",
+      "v001": {
+        "original_labels": {
+          "accuracy": 0.825,
+          "accuracy_ci95": 0.1072,
+          "accuracy_by_run": {
+            "0": 0.825,
+            "1": 0.825,
+            "2": 0.825
+          }
+        },
+        "rescored": {
+          "accuracy": 0.825,
+          "accuracy_ci95": 0.1072,
+          "accuracy_by_run": {
+            "0": 0.825,
+            "1": 0.825,
+            "2": 0.825
+          },
+          "not_housing_precision": 0.9688,
+          "cost_usd_per_pass": 0.01215,
+          "answers": 120
+        }
+      },
+      "v002": {
+        "original_labels": {
+          "accuracy": 0.85,
+          "accuracy_ci95": 0.1121,
+          "accuracy_by_run": {
+            "0": 0.85,
+            "1": 0.85,
+            "2": 0.85
+          }
+        },
+        "rescored": {
+          "accuracy": 0.9,
+          "accuracy_ci95": 0.0942,
+          "accuracy_by_run": {
+            "0": 0.9,
+            "1": 0.9,
+            "2": 0.9
+          },
+          "not_housing_precision": 0.9545,
+          "cost_usd_per_pass": 0.01283,
+          "answers": 120
+        }
+      },
+      "v002_minus_v001": {
+        "original_labels": {
+          "diff": 0.025,
+          "ci95": 0.1131
+        },
+        "rescored": {
+          "diff": 0.075,
+          "ci95": 0.1109
+        }
+      }
+    },
+    "test": {
+      "labels_sha256": "8d0de1cfb1900bc3d58981576f2593a3cc9c33723fcde8dcba06359750b00886",
+      "v001": {
+        "original_labels": {
+          "accuracy": 0.8389,
+          "accuracy_ci95": 0.0912,
+          "accuracy_by_run": {
+            "0": 0.85,
+            "1": 0.8167,
+            "2": 0.85
+          }
+        },
+        "rescored": {
+          "accuracy": 0.8167,
+          "accuracy_ci95": 0.0963,
+          "accuracy_by_run": {
+            "0": 0.8167,
+            "1": 0.8167,
+            "2": 0.8167
+          },
+          "not_housing_precision": 0.9224,
+          "cost_usd_per_pass": 0.0175,
+          "answers": 180
+        }
+      },
+      "v002": {
+        "original_labels": {
+          "accuracy": 0.8611,
+          "accuracy_ci95": 0.0869,
+          "accuracy_by_run": {
+            "0": 0.8667,
+            "1": 0.8667,
+            "2": 0.85
+          }
+        },
+        "rescored": {
+          "accuracy": 0.8944,
+          "accuracy_ci95": 0.0769,
+          "accuracy_by_run": {
+            "0": 0.9,
+            "1": 0.9,
+            "2": 0.8833
+          },
+          "not_housing_precision": 0.9224,
+          "cost_usd_per_pass": 0.0185,
+          "answers": 180
+        }
+      },
+      "v002_minus_v001": {
+        "original_labels": {
+          "diff": 0.0222,
+          "ci95": 0.0692
+        },
+        "rescored": {
+          "diff": 0.0778,
+          "ci95": 0.0666
+        }
+      }
+    }
+  }
+}
