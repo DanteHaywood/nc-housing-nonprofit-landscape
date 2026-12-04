@@ -2,6 +2,8 @@
 data/
 # JSONL run records (API cache, hill-climb rows): regenerated locally, not needed in the repo
 *.jsonl
+# Hill-climb per-run traces (one JSON per org and run); the summaries stay tracked
+evals/hillclimb/classify/*/traces/
 
 # Secrets
 .env
